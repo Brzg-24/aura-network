@@ -7,10 +7,13 @@
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0f19; color: #e2e8f0; margin: 0; padding: 0; line-height: 1.6; }
         .container { max-width: 900px; margin: 0 auto; padding: 20px; }
-        header { text-align: center; padding: 50px 20px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 2px solid #38bdf8; }
-        h1 { color: #38bdf8; font-size: 2.5em; margin-bottom: 10px; }
-        .badge { background-color: #0284c7; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; font-weight: bold; }
-        .card { background-color: #1e293b; border-radius: 12px; padding: 25px; margin-top: 25px; border: 1px solid #334155; }
+        .lang-bar { background-color: #0f172a; padding: 10px 20px; text-align: right; border-bottom: 1px solid #1e293b; }
+        .lang-btn { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 6px 12px; margin-left: 5px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+        .lang-btn:hover, .lang-btn.active { background: #0284c7; color: white; border-color: #38bdf8; }
+        header { text-align: center; padding: 45px 20px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 2px solid #38bdf8; }
+        h1 { color: #38bdf8; font-size: 2.4em; margin: 15px 0 10px 0; }
+        .badge { background-color: #0284c7; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.85em; font-weight: bold; }
+        .card { background-color: #1e293b; border-radius: 12px; padding: 25px; margin-top: 25px; border: 1px solid #334155; overflow-x: auto; }
         h2 { color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
@@ -21,75 +24,117 @@
     </style>
 </head>
 <body>
+    <div class="lang-bar">
+        <button class="lang-btn active" onclick="setLang('tr', this)">🇹🇷 TR</button>
+        <button class="lang-btn" onclick="setLang('en', this)">🇬🇧 EN</button>
+        <button class="lang-btn" onclick="setLang('ar', this)">🇸🇦 AR</button>
+        <button class="lang-btn" onclick="setLang('ru', this)">🇷🇺 RU</button>
+        <button class="lang-btn" onclick="setLang('zh', this)">🇨🇳 ZH</button>
+    </div>
+
     <header>
-        <span class="badge">YEŞİL BLOKZİNCİR & TAM ADALET EKOSİSTEMİ</span>
+        <span class="badge" id="t-badge">YEŞİL BLOKZİNCİR & TAM ADALET EKOSİSTEMİ</span>
         <h1>AURA NETWORK ($AURA)</h1>
-        <p>İnsan iradesine değil, değiştirilemez matematiğe emanet edilen altın standartlarında dijital değer.</p>
+        <p id="t-subtitle">İnsan iradesine değil, değiştirilemez matematiğe emanet edilen altın standartlarında dijital değer.</p>
     </header>
 
     <div class="container">
         <div class="card">
-            <h2>📜 1. Temel Kurallar ve Değiştirilemez Arz</h2>
-            <p><strong>Maksimum Sabit Arz:</strong> <span class="highlight">27.300.124,00 $AURA</span></p>
-            <p>Yeni coin basma yetkisi blokzincir matematiğiyle kalıcı olarak iptal edilmiştir. Sonradan tek bir adet bile coin üretilemez ve mevcut coinler asla yakılmaz (yok edilmez). Elektrik tüketen madencilik yerine doğa dostu altyapı kullanılır.</p>
+            <h2 id="t-h1">📜 1. Temel Kurallar ve Değiştirilemez Arz</h2>
+            <p><strong id="t-supply-lbl">Maksimum Sabit Arz:</strong> <span class="highlight">27.300.124,00 $AURA</span></p>
+            <p id="t-p1">Yeni coin basma yetkisi blokzincir matematiğiyle kalıcı olarak iptal edilmiştir. Sonradan tek bir adet bile coin üretilemez ve mevcut coinler asla yakılmaz (yok edilmez). Elektrik tüketen madencilik yerine doğa dostu altyapı kullanılır.</p>
         </div>
 
         <div class="card">
-            <h2>⚖️ 2. Tam Adaletli Dağıtım (Tokenomics)</h2>
+            <h2 id="t-h2">⚖️ 2. Tam Adaletli Dağıtım (Tokenomics)</h2>
             <table>
                 <tr>
-                    <th>Hak Sahibi</th>
-                    <th>Oran</th>
-                    <th>Miktar ($AURA)</th>
-                    <th>Kilit ve Adalet Kuralı</th>
+                    <th id="t-th1">Hak Sahibi</th>
+                    <th id="t-th2">Oran</th>
+                    <th id="t-th3">Miktar ($AURA)</th>
+                    <th id="t-th4">Kilit ve Adalet Kuralı</th>
                 </tr>
                 <tr>
-                    <td><strong>İlk Gün Halk Airdrop</strong></td>
+                    <td><strong id="t-r1-1">İlk Gün Halk Airdrop</strong></td>
                     <td>%49</td>
                     <td>13.377.060,76</td>
-                    <td>Ön satış yok. Kişi başı maks. 75 $AURA (İnsanlık Kanıtı şartlı).</td>
+                    <td id="t-r1-2">Ön satış yok. Kişi başı maks. 75 $AURA (İnsanlık Kanıtı şartlı).</td>
                 </tr>
                 <tr>
-                    <td><strong>Otonom Büyüme Kasası</strong></td>
+                    <td><strong id="t-r2-1">Otonom Büyüme Kasası</strong></td>
                     <td>%33</td>
                     <td>9.009.040,92</td>
-                    <td>15 yıl (180 ay) boyunca aylık 50.050,23 $AURA otomatik dağıtılır.</td>
+                    <td id="t-r2-2">15 yıl (180 ay) boyunca aylık 50.050,23 $AURA otomatik dağıtılır.</td>
                 </tr>
                 <tr>
-                    <td><strong>Kurucu & Geliştirme</strong></td>
+                    <td><strong id="t-r3-1">Kurucu & Geliştirme</strong></td>
                     <td>%11</td>
                     <td>3.003.013,64</td>
-                    <td>İlk gün %25 açık, kalanı 12 ayda eşit (aylık 187.688,35) açılır.</td>
+                    <td id="t-r3-2">İlk gün %25 açık, kalanı 12 ayda eşit (aylık 187.688,35) açılır.</td>
                 </tr>
                 <tr>
-                    <td><strong>Sunucu Emekçileri</strong></td>
+                    <td><strong id="t-r4-1">Sunucu Emekçileri</strong></td>
                     <td>%7</td>
                     <td>1.911.008,68</td>
-                    <td>Doğrulayıcılara 10 yıla yayılarak adil maaş olarak ödenir.</td>
+                    <td id="t-r4-2">Doğrulayıcılara 10 yıla yayılarak adil maaş olarak ödenir.</td>
                 </tr>
             </table>
         </div>
 
         <div class="card">
-            <h2>🤖 3. 15 Yıllık Otonom Büyüme Motoru</h2>
-            <p>İnsan müdahalesine kapalı olan Otonom Kasadan her ay açılan <strong>50.050,23 $AURA</strong> otomatik olarak şu 4 alana dağıtılır:</p>
+            <h2 id="t-h3">🤖 3. 15 Yıllık Otonom Büyüme Motoru</h2>
+            <p id="t-p3">İnsan müdahalesine kapalı olan Otonom Kasadan her ay açılan <strong>50.050,23 $AURA</strong> otomatik olarak şu 4 alana dağıtılır:</p>
             <ul>
-                <li><strong>%40 Likidite Havuzu:</strong> Taban fiyatı 15 yıl boyunca sürekli güçlendirir.</li>
-                <li><strong>%30 Geliştirici & Aktif Kullanıcı:</strong> Ağda uygulama yazanlara ve aktif topluluğa ödenir.</li>
-                <li><strong>%20 Yeni Nesil Airdrop:</strong> 15 yıl boyunca projeyi yeni keşfedenlere ücretsiz dağıtılır.</li>
-                <li><strong>%10 Güvenlik Ödülü (Bug Bounty):</strong> Açık bulan beyaz şapkalı güvenlikçilere ayrılır.</li>
+                <li id="t-li1"><strong>%40 Likidite Havuzu:</strong> Taban fiyatı 15 yıl boyunca sürekli güçlendirir.</li>
+                <li id="t-li2"><strong>%30 Geliştirici & Aktif Kullanıcı:</strong> Ağda uygulama yazanlara ve aktif topluluğa ödenir.</li>
+                <li id="t-li3"><strong>%20 Yeni Nesil Airdrop:</strong> 15 yıl boyunca projeyi yeni keşfedenlere ücretsiz dağıtılır.</li>
+                <li id="t-li4"><strong>%10 Güvenlik Ödülü (Bug Bounty):</strong> Açık bulan beyaz şapkalı güvenlikçilere ayrılır.</li>
             </ul>
         </div>
 
         <div class="card">
-            <h2>🛡️ 4. Sabit 10 Dolar Fiyat Koruma Kalkanı</h2>
-            <p><span class="highlight">🟢 Huzur Modu (10 Dolar ve Üzeri):</span> Bireysel transferler tamamen ücretsizdir (0 Gaz Ücreti). Fiyat sınırsızca yükselebilir.</p>
-            <p><span class="alert">🔴 Kriz Modu (10 Dolar Altı):</span> Değiştirilemez 10 Dolar sınırının altında yapılan her satıştan <strong>%90 ceza vergisi</strong> kesilir. Kesilen ceza; <strong>%40 Sunuculara, %30 Likiditeye, %20 Satmayan Sadık Topluluğa ve %10 Kurucu Hazineye</strong> aktarılır.</p>
+            <h2 id="t-h4">🛡️ 4. Sabit 10 Dolar Fiyat Koruma Kalkanı</h2>
+            <p id="t-p4-1"><span class="highlight">🟢 Huzur Modu (10 Dolar ve Üzeri):</span> Bireysel transferler tamamen ücretsizdir (0 Gaz Ücreti). Fiyat sınırsızca yükselebilir.</p>
+            <p id="t-p4-2"><span class="alert">🔴 Kriz Modu (10 Dolar Altı):</span> Değiştirilemez 10 Dolar sınırının altında yapılan her satıştan <strong>%90 ceza vergisi</strong> kesilir. Kesilen ceza; <strong>%40 Sunuculara, %30 Likiditeye, %20 Satmayan Sadık Topluluğa ve %10 Kurucu Hazineye</strong> aktarılır.</p>
         </div>
     </div>
 
     <footer>
-        <p>© 2026 Aura Network ($AURA) — Adalet, Şeffaflık ve Otonom Gelecek.</p>
+        <p id="t-footer">© 2026 Aura Network ($AURA) — Adalet, Şeffaflık ve Otonom Gelecek.</p>
     </footer>
-</body>
-</html>
+
+    <script>
+        const data = {
+            tr: {
+                badge: "YEŞİL BLOKZİNCİR & TAM ADALET EKOSİSTEMİ",
+                subtitle: "İnsan iradesine değil, değiştirilemez matematiğe emanet edilen altın standartlarında dijital değer.",
+                h1: "📜 1. Temel Kurallar ve Değiştirilemez Arz",
+                supplyLbl: "Maksimum Sabit Arz:",
+                p1: "Yeni coin basma yetkisi blokzincir matematiğiyle kalıcı olarak iptal edilmiştir. Sonradan tek bir adet bile coin üretilemez ve mevcut coinler asla yakılmaz (yok edilmez). Elektrik tüketen madencilik yerine doğa dostu altyapı kullanılır.",
+                h2: "⚖️ 2. Tam Adaletli Dağıtım (Tokenomics)",
+                th1: "Hak Sahibi", th2: "Oran", th3: "Miktar ($AURA)", th4: "Kilit ve Adalet Kuralı",
+                r1_1: "İlk Gün Halk Airdrop", r1_2: "Ön satış yok. Kişi başı maks. 75 $AURA (İnsanlık Kanıtı şartlı).",
+                r2_1: "Otonom Büyüme Kasası", r2_2: "15 yıl (180 ay) boyunca aylık 50.050,23 $AURA otomatik dağıtılır.",
+                r3_1: "Kurucu & Geliştirme", r3_2: "İlk gün %25 açık, kalanı 12 ayda eşit (aylık 187.688,35) açılır.",
+                r4_1: "Sunucu Emekçileri", r4_2: "Doğrulayıcılara 10 yıla yayılarak adil maaş olarak ödenir.",
+                h3: "🤖 3. 15 Yıllık Otonom Büyüme Motoru",
+                p3: "İnsan müdahalesine kapalı olan Otonom Kasadan her ay açılan 50.050,23 $AURA otomatik olarak şu 4 alana dağıtılır:",
+                li1: "%40 Likidite Havuzu: Taban fiyatı 15 yıl boyunca sürekli güçlendirir.",
+                li2: "%30 Geliştirici & Aktif Kullanıcı: Ağda uygulama yazanlara ve aktif topluluğa ödenir.",
+                li3: "%20 Yeni Nesil Airdrop: 15 yıl boyunca projeyi yeni keşfedenlere ücretsiz dağıtılır.",
+                li4: "%10 Güvenlik Ödülü (Bug Bounty): Açık bulan beyaz şapkalı güvenlikçilere ayrılır.",
+                h4: "🛡️ 4. Sabit 10 Dolar Fiyat Koruma Kalkanı",
+                p4_1: "🟢 Huzur Modu (10 Dolar ve Üzeri): Bireysel transferler tamamen ücretsizdir (0 Gaz Ücreti). Fiyat sınırsızca yükselebilir.",
+                p4_2: "🔴 Kriz Modu (10 Dolar Altı): Değiştirilemez 10 Dolar sınırının altında yapılan her satıştan %90 ceza vergisi kesilir. Kesilen ceza; %40 Sunuculara, %30 Likiditeye, %20 Satmayan Sadık Topluluğa ve %10 Kurucu Hazineye aktarılır.",
+                footer: "© 2026 Aura Network ($AURA) — Adalet, Şeffaflık ve Otonom Gelecek."
+            },
+            en: {
+                badge: "GREEN BLOCKCHAIN & FAIRNESS ECOSYSTEM",
+                subtitle: "Gold-standard digital value entrusted to immutable mathematics, not human willpower.",
+                h1: "📜 1. Core Rules & Immutable Supply",
+                supplyLbl: "Maximum Fixed Supply:",
+                p1: "Mint authority is permanently revoked via blockchain mathematics. Not a single extra coin can ever be minted, and existing coins are never burned. Eco-friendly infrastructure is used instead of energy-wasting mining.",
+                h2: "⚖️ 2. Fair Distribution (Tokenomics)",
+                th1: "Beneficiary", th2: "Share", th3: "Amount ($AURA)", th4: "Vesting & Fairness Rule",
+                r1_1: "Day-1 Public Airdrop", r1_2: "No presale. Max 75 $AURA per person (Proof of Humanity required).",
+                r2_1: "Autonomous Growth Vault", r2_2: "E0FEOF
