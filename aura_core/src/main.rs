@@ -2,19 +2,17 @@ use std::collections::{HashMap, HashSet};
 
 struct AuraAgi {
     cuzdanlar: HashMap<String, f64>,
-    dogrulanmis_kimlikler: HashSet<String>, // Coklu cuzdan (Sybil) engeli icin
+    dogrulanmis_kimlikler: HashSet<String>,
     anlik_fiyat: f64,
     halk_airdrop_havuzu: f64,
     kurucu_kilitli: f64,
     otonom_kilitli: f64,
-    sunucu_kilitli: f64,
 }
 
 impl AuraAgi {
     fn yeni() -> Self {
         let mut cuzdanlar = HashMap::new();
         cuzdanlar.insert("Kurucu_Hazine".to_string(), 750753.41);
-        cuzdanlar.insert("Sunucu_Havuzu".to_string(), 0.0);
         cuzdanlar.insert("Likidite_Havuzu".to_string(), 0.0);
         cuzdanlar.insert("Gelistirici_Havuzu".to_string(), 0.0);
         cuzdanlar.insert("Yeni_Airdrop_Havuzu".to_string(), 0.0);
@@ -25,20 +23,17 @@ impl AuraAgi {
             cuzdanlar,
             dogrulanmis_kimlikler: HashSet::new(),
             anlik_fiyat: 12.0,
-            halk_airdrop_havuzu: 13377060.76, // %49 Halk Airdrop
+            halk_airdrop_havuzu: 14332565.10, // %52.5 Halk Airdrop
             kurucu_kilitli: 2252260.23,      // 12 ay kilitli kurucu payi
-            otonom_kilitli: 9009040.92,      // 15 yil (180 ay) kilitli otonom kasa
-            sunucu_kilitli: 1911008.68,      // 10 yil kilitli sunucu emekcileri havuzu
+            otonom_kilitli: 9964545.26,      // 15 yil (180 ay) kilitli otonom kasa (%36.5)
         }
     }
 
-    // 1. HALK AIRDROP VE INSANLIK KANITI (SYBIL ENGELI)
     fn airdrop_talep_et(&mut self, cuzdan_adi: &str, insanlik_kimlik_kodu: &str) {
         if self.dogrulanmis_kimlikler.contains(insanlik_kimlik_kodu) {
             println!("🛡️ SYBIL ENGELI: '{}' kimligi daha once airdrop aldi! Sahte cuzdan ({}) reddedildi.", insanlik_kimlik_kodu, cuzdan_adi);
             return;
         }
-
         let kisi_basi_limit = 75.0;
         if self.halk_airdrop_havuzu >= kisi_basi_limit {
             self.halk_airdrop_havuzu -= kisi_basi_limit;
@@ -48,7 +43,6 @@ impl AuraAgi {
         }
     }
 
-    // 2. TRANSFER VE 10 DOLAR KORUMA KALKANI
     fn transfer_ve_satis(&mut self, gonderen: &str, alici: &str, miktar: f64, satis_mi: bool) {
         let gonderen_bakiye = *self.cuzdanlar.get(gonderen).unwrap_or(&0.0);
         if gonderen_bakiye < miktar {
@@ -62,51 +56,36 @@ impl AuraAgi {
 
             *self.cuzdanlar.get_mut(gonderen).unwrap() -= miktar;
             *self.cuzdanlar.get_mut(alici).unwrap() += saticiya_kalan;
-            *self.cuzdanlar.get_mut("Sunucu_Havuzu").unwrap() += ceza * 0.40;
-            *self.cuzdanlar.get_mut("Likidite_Havuzu").unwrap() += ceza * 0.30;
-            *self.cuzdanlar.get_mut("Kurucu_Hazine").unwrap() += ceza * 0.10;
-            *self.cuzdanlar.get_mut("Ayse").unwrap() += ceza * 0.20; // Sadik kullanici odulu
+            *self.cuzdanlar.get_mut("Likidite_Havuzu").unwrap() += ceza * 0.50; // %50 Likidite
+            *self.cuzdanlar.get_mut("Ayse").unwrap() += ceza * 0.30;            // %30 Sadik Topluluk
+            *self.cuzdanlar.get_mut("Kurucu_Hazine").unwrap() += ceza * 0.20;   // %20 Kurucu
 
-            println!("🚨 ALARM! Fiyat ({}$) 10 Dolar altinda! %90 Ceza kesildi, sadik kullanici Ayse'ye +{:.2} $AURA odul gitti!", self.anlik_fiyat, ceza * 0.20);
+            println!("🚨 ALARM! Fiyat ({}$) 10 Dolar altinda! %90 Ceza kesildi (%50 Likidite, %30 Sadakat, %20 Kurucu).", self.anlik_fiyat);
         } else {
             *self.cuzdanlar.get_mut(gonderen).unwrap() -= miktar;
             *self.cuzdanlar.get_mut(alici).unwrap() += miktar;
-            println!("✅ GUVENLI ISLEM (Fiyat: {}$): {} -> {} ({:.2} $AURA) | Gas: 0", self.anlik_fiyat, gonderen, alici, miktar);
+            println!("✅ GUVENLI ISLEM (Fiyat: {}$): {} -> {} ({:.2} $AURA) | Aura Komisyonu: %0 (Sadece Solana Ag Ucreti)", self.anlik_fiyat, gonderen, alici, miktar);
         }
     }
 
-    // 3. YILLIK SUNUCU EMEKCILERI (VALIDATOR) MAAS MOTORU
-    fn yillik_sunucu_odulu_dagit(&mut self, yil: u32) {
-        let toplam_sunucu_havuzu = 1911008.68;
-        let yillik_odul = match yil {
-            1 | 2 => (toplam_sunucu_havuzu * 0.40) / 2.0, // Ilk 2 yil %40 (Yillik 382.201,74)
-            3 | 4 => (toplam_sunucu_havuzu * 0.25) / 2.0,
-            5 | 6 => (toplam_sunucu_havuzu * 0.15) / 2.0,
-            7 | 8 => (toplam_sunucu_havuzu * 0.12) / 2.0,
-            9 | 10 => (toplam_sunucu_havuzu * 0.08) / 2.0,
-            _ => 0.0,
-        };
-
-        if yillik_odul > 0.0 && self.sunucu_kilitli >= yillik_odul {
-            self.sunucu_kilitli -= yillik_odul;
-            *self.cuzdanlar.get_mut("Sunucu_Havuzu").unwrap() += yillik_odul;
-            println!("🖥️ {}. YIL SUNUCU EMEKCILERI MAASI: +{:.2} $AURA dagitildi!", yil, yillik_odul);
+    fn aylik_otonom_kilit_ac(&mut self, ay: u32) {
+        if ay <= 180 && self.otonom_kilitli > 0.0 {
+            let otonom_aylik = 55358.58;
+            self.otonom_kilitli -= otonom_aylik;
+            *self.cuzdanlar.get_mut("Likidite_Havuzu").unwrap() += otonom_aylik * 0.40;
+            *self.cuzdanlar.get_mut("Gelistirici_Havuzu").unwrap() += otonom_aylik * 0.30;
+            *self.cuzdanlar.get_mut("Yeni_Airdrop_Havuzu").unwrap() += otonom_aylik * 0.20;
+            *self.cuzdanlar.get_mut("Guvenlik_Havuzu").unwrap() += otonom_aylik * 0.10;
+            println!("🤖 {}. AY OTONOM KASA ({:.2} $AURA) OTOMATIK DAGITILDI!", ay, otonom_aylik);
         }
     }
 }
 
 fn main() {
     let mut ag = AuraAgi::yeni();
-
-    println!("--- 1. ADIL AIRDROP VE SAHTE CUZDAN TESTI ---");
     ag.airdrop_talep_et("Ayse", "KIMLIK_001");
-    ag.airdrop_talep_et("Ali_Ana_Cuzdan", "KIMLIK_002");
-    ag.airdrop_talep_et("Ali_Sahte_Cuzdan_2", "KIMLIK_002"); // Ayni kimlikle 2. kez deniyor!
-
-    println!("\n--- 2. KRIZ ANINDA SATIS VE SADAKAT ODULU ---");
-    ag.anlik_fiyat = 7.5;
-    ag.transfer_ve_satis("Ali_Ana_Cuzdan", "Borsa_Havuzu", 50.0, true);
-
-    println!("\n--- 3. SUNUCU EMEKCILERI YILLIK ODUL DAGITIMI ---");
-    ag.yillik_sunucu_odulu_dagit(1);
+    ag.airdrop_talep_et("Ali", "KIMLIK_002");
+    ag.anlik_fiyat = 8.5;
+    ag.transfer_ve_satis("Ali", "Borsa_Havuzu", 50.0, true);
+    ag.aylik_otonom_kilit_ac(1);
 }
