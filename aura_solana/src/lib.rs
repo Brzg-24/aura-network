@@ -108,10 +108,39 @@ pub struct AuraAnaKasa {
     pub taban_fiyat_dolar: u64,
 }
 
+#[derive(Accounts)]
+#[instruction(kimlik_ozeti: [u8; 32])]
+pub struct AirdropTalep<'info> {
+    #[account(mut)]
+    pub ana_kasa: Account<'info, AuraAnaKasa>,
+    #[account(
+        init,
+        payer = kullanici,
+        space = 8 + 1 + 32 + 32,
+        seeds = [b"airdrop", kimlik_ozeti.as_ref()],
+        bump
+    )]
+    pub kullanici_kaydi: Account<'info, AirdropKaydi>,
+    #[account(mut)]
+    pub kullanici: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[account]
+pub struct AirdropKaydi {
+    pub alindi_mi: bool,
+    pub kullanici: Pubkey,
+    pub kimlik_ozeti: [u8; 32],
+}
+
 #[error_code]
 pub enum AuraHata {
     #[msg("Henuz 30 gunluk kilit suresi dolmadi!")]
     VadeDolmadi,
     #[msg("Bu kasanin tum taksitleri zaten acildi!")]
     KilitTamamlandi,
+    #[msg("Bu insanlik kimligi daha once 75 $AURA hakkini kullandi!")]
+    ZatenAlindi,
+    #[msg("Halk Airdrop havuzu tamamen dagitildi!")]
+    HavuzTukendi,
 }
