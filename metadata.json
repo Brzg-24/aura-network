@@ -1,0 +1,11 @@
+{
+  "name": "Aura Network",
+  "symbol": "AURA",
+  "description": "Autonomous fair-launch protocol on Solana with $10 anti-dump shield and 27,300,124 immutable fixed supply.",
+  "image": "https://github.io",
+  "external_url": "https://github.io",
+  "attributes": [
+    { "trait_type": "Max Supply", "value": "27,300,124" },
+    { "trait_type": "Base Price Floor", "value": "$10.00" }
+  ]
+}
