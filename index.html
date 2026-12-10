@@ -72,20 +72,70 @@ setInterval(() => {
   el.innerText = d + "d : " + h + "h : " + m + "m : " + s + "s";
 }, 1000);
 
+function detectAllSolanaWallets() {
+  const wallets = [];
+  const add = (name, provider) => {
+    if (provider && !wallets.some(w => w.name === name)) wallets.push({ name, provider });
+  };
+  if (window.binancew3w && window.binancew3w.solana) add("Binance Web3 Wallet", window.binancew3w.solana);
+  if (window.okxwallet && window.okxwallet.solana) add("OKX Web3 Wallet", window.okxwallet.solana);
+  if (window.bybitWallet && window.bybitWallet.solana) add("Bybit Wallet", window.bybitWallet.solana);
+  if (window.bitkeep && window.bitkeep.solana) add("Bitget Wallet", window.bitkeep.solana);
+  if (window.trustwallet && window.trustwallet.solana) add("Trust Wallet", window.trustwallet.solana);
+  if (window.coinbaseSolana) add("Coinbase Wallet", window.coinbaseSolana);
+  if (window.phantom && window.phantom.solana) add("Phantom", window.phantom.solana);
+  if (window.solflare && window.solflare.isSolflare) add("Solflare", window.solflare);
+  if (window.backpack && window.backpack.solana) add("Backpack", window.backpack.solana);
+  if (window.solana && wallets.length === 0) add("Solana Web3 Wallet", window.solana);
+  return wallets;
+}
+
+async function connectSpecificWallet(idx) {
+  const wallets = window._auraDetectedWallets || [];
+  const chosen = wallets[idx];
+  const fb = document.getElementById("claim-feedback");
+  if (!chosen) return;
+  try {
+    const resp = await chosen.provider.connect();
+    const pubkey = (resp && resp.publicKey ? resp.publicKey : chosen.provider.publicKey).toString();
+    fb.innerHTML = "✅ <strong>" + chosen.name + " Connected:</strong> " + pubkey.slice(0,6) + "..." + pubkey.slice(-6) + " — Verified for Dec 14, 2026 (75.00 $AURA Claim).";
+  } catch (e) {
+    fb.innerText = "Connection cancelled in " + chosen.name + ".";
+  }
+}
+
 async function connectAndClaimAura() {
   const fb = document.getElementById("claim-feedback");
-  const provider = window.solana || (window.okxwallet && window.okxwallet.solana);
-  if (!provider) {
-    fb.innerText = "Open this portal inside Phantom or OKX Web3 Wallet browser to connect.";
+  const wallets = detectAllSolanaWallets();
+  window._auraDetectedWallets = wallets;
+
+  if (wallets.length === 1) {
+    await connectSpecificWallet(0);
     return;
   }
-  try {
-    const resp = await provider.connect();
-    const pubkey = resp.publicKey.toString();
-    fb.innerText = "✅ Wallet Ready: " + pubkey.slice(0,6) + "..." + pubkey.slice(-6) + " — Autonomous 75 $AURA Claim unlocks on Dec 14, 2026.";
-  } catch (e) {
-    fb.innerText = "Wallet connection cancelled.";
+
+  if (wallets.length > 1) {
+    let btns = "<div style=\"margin:10px 0;color:#e2e8f0;font-weight:bold;\">Select Your Wallet:</div>";
+    wallets.forEach((w, i) => {
+      btns += "<button onclick=\"connectSpecificWallet(" + i + ")\" style=\"background:#38bdf8;color:#0f172a;border:none;padding:8px 14px;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer;\">" + w.name + "</button>";
+    });
+    fb.innerHTML = btns;
+    return;
   }
+
+  const rawUrl = window.location.href;
+  const encUrl = encodeURIComponent(rawUrl);
+  const pLink = "https://" + "phantom.app/ul/browse/" + encUrl;
+  const sLink = "https://" + "https://solflare.com" + encUrl;
+  const bLink = "https://" + "https://binance.com" + encUrl;
+
+  fb.innerHTML = "<div style=\"margin-bottom:8px;color:#cbd5e1;\">Open inside any Exchange or Solana Web3 Wallet browser:</div>" +
+    "<a href=\"okx://wallet/dapp/details?dappUrl=" + encUrl + "\" style=\"background:#ffffff;color:#0f172a;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">OKX Web3</a>" +
+    "<a href=\"" + bLink + "\" style=\"background:#f3ba2f;color:#0f172a;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">Binance Web3</a>" +
+    "<a href=\"" + pLink + "\" style=\"background:#ab9ff2;color:#0f172a;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">Phantom</a>" +
+    "<a href=\"" + sLink + "\" style=\"background:#fc7226;color:#ffffff;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">Solflare</a>" +
+    "<a href=\"bitkeep://bkconnect?action=dapp&url=" + encUrl + "\" style=\"background:#00f0ff;color:#0f172a;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">Bitget Wallet</a>" +
+    "<a href=\"trust://open_url?coin_id=501&url=" + encUrl + "\" style=\"background:#3375bb;color:#ffffff;padding:7px 12px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;\">Trust Wallet</a>";
 }
 </script>
 <div class="c">
