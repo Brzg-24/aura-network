@@ -14,4 +14,4 @@
 * **Future Governance Smart Contract (`aura_solana/src/lib.rs`):** Reference Rust/Anchor module prepared for future automated DAO & vesting expansions.
 * **Official Portal & Whitepaper (5 Languages):** [https://brzg-24.github.io/aura-network/](https://brzg-24.github.io/aura-network/)
 
-* **Official X (Twitter):** [@auranetworksol](https://x.com)
+* **Official X (Twitter):** [@auranetworksol](https://x.com/auranetworksol)
