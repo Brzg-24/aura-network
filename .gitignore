@@ -1,2 +1,4 @@
 target/
 mainnet-deployer.json
+aura_guardian-keypair.json
+aura_guardian/target
