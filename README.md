@@ -13,3 +13,5 @@
 * **Active Mainnet Layer:** Deployed directly via Solana Token-2022 (`--transfer-fee` extension enabled for $10.00 anti-dump protection, mint authority permanently disabled).
 * **Future Governance Smart Contract (`aura_solana/src/lib.rs`):** Reference Rust/Anchor module prepared for future automated DAO & vesting expansions.
 * **Official Portal & Whitepaper (5 Languages):** [https://brzg-24.github.io/aura-network/](https://brzg-24.github.io/aura-network/)
+
+* **Official X (Twitter):** [@auranetworksol](https://x.com)
