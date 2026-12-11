@@ -20,7 +20,8 @@ solana_program::declare_id!("6h4uwV5FkN3gTVnm3pKVfAmH4FCbCPLjMpB4FAepY3Q3");
 
 pub const OFFICIAL_MINT: Pubkey = solana_program::pubkey!("7ZX3FAud62SKab6UB5DaEy6444enLB6A2WN32FXVd9gP");
 pub const OFFICIAL_POOL: Pubkey = solana_program::pubkey!("1JADXvp5mHw3URhWZEvLqWfSU1stBKK9xLWZ1NXbgtZ");
-pub const AIRDROP_AMOUNT: u64 = 7_500; // 75.00 $AURA (2 decimals)
+pub const AIRDROP_TRANCHE: u64 = 1_500; // 15.00 $AURA per tranche (20% x 5 = 75.00 $AURA)
+pub const MAX_TRANCHES: u8 = 5; // Day 1 + 4 monthly unlocks
 pub const MONTHLY_AUTONOMOUS: u64 = 5_535_858; // 55,358.58 $AURA
 pub const ANTI_DUMP_FEE_BPS: u16 = 9_000; // 90%
 pub const MONTH_SECONDS: i64 = 2_592_000; // 30 days
@@ -96,7 +97,6 @@ fn process_sync_shield(program_id: &Pubkey, accounts: &[AccountInfo], rest: &[u8
     let sol_reserve = u64::from_le_bytes(sol_data[64..72].try_into().unwrap()) as u128;
     if aura_reserve == 0 { return Err(ProgramError::InvalidAccountData); }
 
-    // 1 $AURA (100 units) price in USD cents via on-chain Raydium reserves
     let aura_price_cents = (sol_reserve * (sol_price_cents as u128) * 100) / (aura_reserve * 1_000_000_000);
 
     let mut data = state_acc.try_borrow_mut_data()?;
@@ -127,28 +127,45 @@ fn process_claim_airdrop(program_id: &Pubkey, accounts: &[AccountInfo]) -> Progr
     if *mint_acc.key != OFFICIAL_MINT { return Err(ProgramError::InvalidAccountData); }
 
     let (receipt_pda, r_bump) = Pubkey::find_program_address(&[b"claim", user.key.as_ref()], program_id);
-    if receipt_pda != *receipt_acc.key || !receipt_acc.data_is_empty() {
-        return Err(ProgramError::AccountAlreadyInitialized);
-    }
+    if receipt_pda != *receipt_acc.key { return Err(ProgramError::InvalidSeeds); }
 
-    let lamports = Rent::get()?.minimum_balance(1);
-    invoke_signed(
-        &system_instruction::create_account(user.key, receipt_acc.key, lamports, 1, program_id),
-        &[user.clone(), receipt_acc.clone(), system_prog.clone()],
-        &[&[b"claim", user.key.as_ref(), &[r_bump]]],
-    )?;
-    receipt_acc.try_borrow_mut_data()?[0] = 1;
+    let clock = Clock::get()?;
+    let space = 16; //: tranches_claimed (1..5), [1..9]: last_claim_ts
+
+    if receipt_acc.data_is_empty() {
+        let lamports = Rent::get()?.minimum_balance(space);
+        invoke_signed(
+            &system_instruction::create_account(user.key, receipt_acc.key, lamports, space as u64, program_id),
+            &[user.clone(), receipt_acc.clone(), system_prog.clone()],
+            &[&[b"claim", user.key.as_ref(), &[r_bump]]],
+        )?;
+        let mut r_data = receipt_acc.try_borrow_mut_data()?;
+        r_data[0] = 1;
+        r_data[1..9].copy_from_slice(&clock.unix_timestamp.to_le_bytes());
+    } else {
+        let mut r_data = receipt_acc.try_borrow_mut_data()?;
+        let claimed_count = r_data[0];
+        if claimed_count >= MAX_TRANCHES {
+            return Err(ProgramError::Custom(201)); // All 5 tranches (75 $AURA) already claimed
+        }
+        let last_ts = i64::from_le_bytes(r_data[1..9].try_into().unwrap());
+        if clock.unix_timestamp < last_ts + MONTH_SECONDS {
+            return Err(ProgramError::Custom(202)); // Next 15 $AURA tranche unlocks after 30 days
+        }
+        r_data[0] = claimed_count + 1;
+        r_data[1..9].copy_from_slice(&clock.unix_timestamp.to_le_bytes());
+    }
 
     let (state_pda, s_bump) = Pubkey::find_program_address(&[b"aura_state"], program_id);
     if state_pda != *state_acc.key { return Err(ProgramError::InvalidSeeds); }
 
-    let ix = transfer_checked(token_prog.key, vault_acc.key, mint_acc.key, user_ata.key, state_acc.key, &[], AIRDROP_AMOUNT, 2)?;
+    let ix = transfer_checked(token_prog.key, vault_acc.key, mint_acc.key, user_ata.key, state_acc.key, &[], AIRDROP_TRANCHE, 2)?;
     invoke_signed(
         &ix,
         &[vault_acc.clone(), mint_acc.clone(), user_ata.clone(), state_acc.clone()],
         &[&[b"aura_state", &[s_bump]]],
     )?;
-    msg!("75.00 $AURA claimed by verified human");
+    msg!("15.00 $AURA hybrid airdrop tranche claimed");
     Ok(())
 }
 
